@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#063B2C">
+<meta name="description" content="만능전기 견적·문의 접수 — 전기공사·동력공사·에어컨. 문의를 남겨주시면 확인 후 010-3891-0677로 연락드립니다.">
+<title>만능전기 견적 문의</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23063B2C'/%3E%3Cpath%20d='M36%206%2016%2036h13l-3%2022%2022-30H34z'%20fill='%23CDB88B'/%3E%3C/svg%3E">
+<!--
+  만능전기 견적 문의 접수 페이지 (단일 HTML · 외부 의존성 없음)
+  ------------------------------------------------------------------
+  · 문의 내용은 구글폼(만능전기 견적·문의 접수)으로 자동 접수됩니다.
+      form ID  : 1MHHJa3tcEfwBR2KsZr1gN3dXd661wgJXd8LuRCEGCc4
+      응답 URL : https://docs.google.com/forms/d/e/1FAIpQLSdnyS6j2A7iBQX_5ewjIRbXPqBGyiMMB8xmMJK3hsS5UtU0bQ/viewform
+  · 문항별 entry ID
+      ① 공사 종류      entry.737237494   (RADIO · 선택지 문구와 정확히 일치해야 함)
+      ② 지역·주소      entry.2095662995
+      ③ 연락처         entry.158051813
+      ④ 희망 날짜      entry.1262194989_year / _month / _day (날짜는 연·월·일 분리 전송)
+      ⑤ 증상·문의 내용 entry.1702185696
+  · 사진은 구글폼 '파일 업로드' 문항이 응답자 로그인을 요구해 QR로 보내기 어렵습니다.
+    → 접수 완료 화면의 "현장 사진은 문자로 보내기" 버튼(010-3891-0677)을 안내합니다.
+  · GitHub Pages / Netlify Drop 등 어디에 올려도 이 파일 하나로 동작합니다.
+-->
+<style>
+  :root{
+    --green:#063B2C;
+    --green-2:#0B4D3A;
+    --green-soft:#E7EFE9;
+    --gold:#AB9465;
+    --gold-2:#CDB88B;
+    --gold-soft:#F1E9D6;
+    --cream:#F6F1E6;
+    --paper:#FFFEFB;
+    --line:#E4DAC4;
+    --ink:#1C2A24;
+    --muted:#767E78;
+    --red:#B3452F;
+    --radius:16px;
+    --shadow:0 6px 20px rgba(6,59,44,.07);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.5;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:520px;margin:0 auto;min-height:100vh;background:var(--cream)}
+  .serif{font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","궁서",serif}
+
+  /* ── 헤더 ── */
+  header{
+    background:linear-gradient(160deg,#0A4A38 0%,var(--green) 55%,#04301F 100%);
+    color:#F8F4E8;
+    padding:26px 22px 24px;
+    border-radius:0 0 26px 26px;
+    position:relative;overflow:hidden;
+  }
+  header::after{
+    content:"";position:absolute;left:-70px;bottom:-110px;width:200px;height:200px;
+    border:1.5px solid rgba(205,184,139,.16);border-radius:50%;pointer-events:none;
+  }
+  .head-text{position:relative;z-index:1;padding-right:104px}
+  .eyebrow{font-size:12.5px;letter-spacing:.14em;color:var(--gold-2);margin:0 0 4px}
+  .brand{font-size:36px;font-weight:700;letter-spacing:.04em;margin:0;line-height:1.15}
+  .gold-rule{display:flex;align-items:center;gap:8px;margin:12px 0 10px;max-width:270px}
+  .gold-rule i{display:block;height:1px;flex:1;background:linear-gradient(90deg,var(--gold-2),rgba(205,184,139,.15))}
+  .gold-rule b{width:7px;height:7px;background:var(--gold-2);transform:rotate(45deg);display:block}
+  .sub{font-size:15px;color:#EFE9D7;margin:0;opacity:.95}
+  .head-meta{font-size:12.5px;color:rgba(248,244,232,.72);margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 12px}
+  .head-meta span{white-space:nowrap}
+
+  /* 엠블럼 (명함 앞면 금색 전기기술자 마크 · 데이터 URI 인라인) */
+  .emblem{
+    position:absolute;right:20px;top:50%;transform:translateY(-50%);
+    width:86px;height:118px;border-radius:50%;
+    border:1px solid rgba(205,184,139,.55);
+    background:radial-gradient(ellipse at center, rgba(205,184,139,.12), rgba(205,184,139,0) 72%);
+    display:flex;align-items:center;justify-content:center;z-index:1;
+  }
+  .emblem::before,.emblem::after{
+    content:"";position:absolute;left:50%;width:6px;height:6px;
+    background:var(--gold-2);transform:translateX(-50%) rotate(45deg);
+  }
+  .emblem::before{top:-4px}
+  .emblem::after{bottom:-4px}
+  .emblem img{height:90px;width:auto;display:block;opacity:.95}
+  @media (max-width:380px){
+    .head-text{padding-right:88px}
+    .emblem{width:74px;height:102px;right:16px}
+    .emblem img{height:76px}
+    .brand{font-size:32px}
+  }
+
+  /* ── 본문 ── */
+  main{padding:18px 16px 8px}
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px 18px 18px;
+  }
+  .card + .card{margin-top:12px}
+  .sec-title{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:700;color:var(--green);letter-spacing:.02em}
+  .sec-title::before{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}
+  .sec-title small{font-weight:400;color:var(--muted);font-size:12px;margin-left:2px;letter-spacing:0}
+
+  .field{margin:0 0 18px}
+  .field:last-child{margin-bottom:4px}
+  .field > label,.field .flabel{display:block;font-size:13.5px;font-weight:600;color:#3B4A42;margin:0 0 7px}
+  .req{color:var(--gold);margin-left:2px;font-weight:700}
+  .opt{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+
+  input[type=text],input[type=tel],input[type=date],textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);
+    background:#FFFDF7;border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  textarea{min-height:104px;resize:vertical;line-height:1.55}
+  input::placeholder,textarea::placeholder{color:#A9AFA9}
+  input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(6,59,44,.10);background:#fff}
+  input[type=date]{min-height:48px;color-scheme:light}
+  input[type=date]:invalid{color:#A9AFA9}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .err{display:none;font-size:12.5px;color:var(--red);margin:6px 0 0}
+  .field.has-error .err{display:block}
+  .field.has-error input,.field.has-error textarea{border-color:var(--red)}
+
+  /* 공사 종류 선택 */
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chip{position:relative;margin:0}
+  .chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .chip span{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:48px;padding:9px 6px;border:1.5px solid var(--line);border-radius:12px;
+    background:#FFFDF7;font-size:14px;font-weight:600;color:#3B4A42;line-height:1.25;
+    cursor:pointer;transition:all .15s;text-align:center;user-select:none;
+  }
+  .chip.wide{grid-column:1 / -1}
+  .chip input:checked + span{
+    background:var(--green);border-color:var(--green);color:#F8F4E8;
+    box-shadow:0 4px 10px rgba(6,59,44,.18);
+  }
+  .chip input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+  .chip input:checked + span::before{content:"";width:6px;height:6px;background:var(--gold-2);transform:rotate(45deg);flex:none}
+
+  /* 사진 안내 (사진은 문자로) */
+  .photo-guide{
+    display:flex;gap:12px;align-items:flex-start;
+    border:1.5px dashed #C9B991;border-radius:14px;background:var(--gold-soft);
+    padding:14px 14px 13px;
+  }
+  .photo-guide svg{width:24px;height:24px;color:var(--gold);flex:none;margin-top:1px}
+  .photo-guide strong{display:block;font-size:14px;color:var(--green);font-weight:700;margin-bottom:2px}
+  .photo-guide span{display:block;font-size:12.5px;color:#5C665F;line-height:1.55}
+
+  .submit-wrap{margin-top:6px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:54px;border-radius:14px;border:0;cursor:pointer;
+    font:inherit;font-size:16.5px;font-weight:700;letter-spacing:.01em;
+    text-decoration:none;transition:transform .08s,filter .15s,opacity .15s;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn:disabled{opacity:.72;cursor:progress}
+  .btn-primary{background:var(--green);color:#F8F4E8;box-shadow:0 8px 18px rgba(6,59,44,.22)}
+  .btn-primary svg{width:18px;height:18px}
+  .btn-gold{background:var(--gold);color:#2B2313;box-shadow:0 6px 14px rgba(171,148,101,.25)}
+  .btn-gold svg{width:18px;height:18px}
+  .form-note{font-size:12px;color:var(--muted);text-align:center;margin:10px 2px 0;line-height:1.55}
+
+  .result{
+    display:none;margin:0 0 14px;padding:14px 14px;border-radius:12px;
+    background:var(--green-soft);border:1px solid #C9DDD0;color:#123B2E;font-size:14px;
+  }
+  .result.show{display:block}
+  .result strong{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:14.5px}
+
+  /* ── 접수 완료 화면 (딥그린·골드) ── */
+  .success-card{
+    display:none;position:relative;overflow:hidden;
+    background:linear-gradient(165deg,#0D543F 0%,var(--green) 55%,#042E1F 100%);
+    border:1.5px solid var(--gold);
+    color:#F8F4E8;
+    padding:30px 20px 22px;
+    text-align:center;
+    box-shadow:0 12px 28px rgba(6,59,44,.22);
+  }
+  .success-card.show{display:block;animation:rise .42s ease both}
+  .success-card:focus{outline:none}
+  .success-card::before{content:"";position:absolute;right:-58px;top:-58px;width:180px;height:180px;border:1px solid rgba(205,184,139,.22);border-radius:50%;pointer-events:none}
+  .success-card::after{content:"";position:absolute;left:-64px;bottom:-84px;width:180px;height:180px;border:1px solid rgba(205,184,139,.16);border-radius:50%;pointer-events:none}
+  .success-card > *{position:relative;z-index:1}
+  .seal{
+    width:78px;height:78px;border-radius:50%;border:2px solid var(--gold-2);
+    margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+    background:rgba(205,184,139,.10);box-shadow:0 0 0 6px rgba(205,184,139,.07);
+  }
+  .seal svg{width:36px;height:36px;color:var(--gold-2)}
+  .success-title{font-size:29px;font-weight:700;letter-spacing:.02em;margin:0 0 8px;color:#FBF7EA;line-height:1.25}
+  .success-msg{font-size:15px;color:#E9E4D2;margin:0 0 18px;line-height:1.65;word-break:keep-all}
+  .success-msg b{color:var(--gold-2);font-weight:700;white-space:nowrap}
+  .success-summary{
+    text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(205,184,139,.30);
+    border-radius:12px;padding:12px 14px;margin:0 0 18px;
+  }
+  .success-summary .sum-title{font-size:11.5px;letter-spacing:.14em;color:var(--gold-2);margin:0 0 6px}
+  .success-summary dl{margin:0;font-size:13.5px;line-height:1.65}
+  .success-summary .row{display:flex;gap:8px}
+  .success-summary dt{flex:none;width:60px;color:var(--gold-2);font-weight:600}
+  .success-summary dd{margin:0;color:#F3EFE1;word-break:break-all}
+  .success-actions{display:flex;flex-direction:column;gap:9px}
+  .success-actions .btn{min-height:52px;font-size:15.5px;border-radius:13px}
+  .btn-cream-outline{background:transparent;color:#F8F4E8;border:1.5px solid rgba(205,184,139,.62)}
+  .success-note{font-size:12px;color:rgba(248,244,232,.70);margin:13px 0 0;line-height:1.6}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.success-card.show{animation:none}}
+
+  /* 연락 카드 */
+  .contact-card{padding:18px}
+  .contact-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .contact-main{display:flex;flex-direction:column}
+  .contact-label{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .contact-num{font-size:25px;font-weight:700;color:var(--green);letter-spacing:.02em;text-decoration:none;line-height:1.25}
+  .contact-sub{font-size:13px;color:#4B5A52;margin:10px 0 0;display:flex;flex-direction:column;gap:3px}
+  .contact-sub b{font-weight:600;color:#3B4A42}
+  .contact-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .contact-actions .btn{min-height:48px;font-size:14.5px;border-radius:12px}
+  .btn-outline{background:#FFFDF7;color:var(--green);border:1.5px solid var(--green)}
+
+  footer{padding:16px 20px 26px;text-align:center;font-size:11.5px;color:#9AA09B;line-height:1.7}
+
+  /* 하단 고정 버튼 */
+  .bottom-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(246,241,230,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bottom-inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
+  .bottom-inner .btn{min-height:52px;font-size:15px;border-radius:13px;white-space:nowrap}
+  .bottom-inner .btn svg{width:18px;height:18px;flex:none}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
+    background:rgba(6,59,44,.94);color:#F8F4E8;font-size:13.5px;padding:11px 16px;border-radius:12px;
+    max-width:calc(100% - 32px);width:max-content;text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:60;box-shadow:0 8px 22px rgba(0,0,0,.18);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  #gfSink{position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+  @media (min-width:440px){
+    .chips{grid-template-columns:repeat(3,1fr)}
+    .chip.wide{grid-column:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="head-text">
+      <p class="eyebrow">전기공사 · 동력공사 · 에어컨</p>
+      <h1 class="brand serif">만능전기</h1>
+      <div class="gold-rule"><i></i><b></b></div>
+      <p class="sub">견적 문의 접수</p>
+      <p class="head-meta">
+        <span>대표 박희수</span>
+        <span>사무실 032-666-0677</span>
+      </p>
+    </div>
+    <div class="emblem" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMQAAAEECAMAAABA52tZAAADAFBMVEXjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxpjjxph5X8UGAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAH29JREFUeNrdXYeW3CoSFTmj///bpUASBQKJnmA/r84Gj92j5lI5UGzbbz9Cbf/8w+Iu/g8w/PMoeMIQ/3EUPACGfxYFIZRReWBI5FDpR0L+ofVTLoSQQjB7YEgoPOfwV4Kz/z4SwriUaaW0LNWclPCkwGMJSvp3+t9FQAHAuf7yFFocGE5GYwDkv0iRxEPDHQYUDYaTYuI/hwOkgI15xO4DDAeO/xBfwWoeNtUF8vSb/L9ADpLYiD4z2hsN/zY5iJDf3crXXfjbEECnpodR+vgx9vdgpC2cQSBMautDUkznE4N3Wk4Fmcm/Ixuz72XS+girdkYpwfMjpNIuY/JWDZUA7MifV6pDeaTChH0PVvER/4AtAYDRSjqC8Yd5Ku0bGyBwCYB5WwoROgF1io425g/yFB1wEgerptjqCxJed18yk+xPYeA3biAq7EF/tACqPDjo/YvknyEGvX0PUXG0re+bkYhn6OsO/YpS6jac6rjbL3IB/G4Pg/6+muLdjgMVzDf2DmBo2kn+77JUYtn2L1IAar5JfqJjVOTPsRTtWIn5LzNS81qzB/74RT8qDrTdwv67v/5mt9v23b8lGFySLh2jf4535R5lJxh/AIPe/Y+SnCZiNF/wGyjad6avND/9DbLjzm7XfgJD834R4y/wbNIT6jdRtBjU7n5HB5qWpdiPomgwELvr31KAspW0n0TRYKD+N9PDLDSM+nMoGplmMf6qu0z8zhu5+Cl3Cf8Qwy97mcTtcvbtP4Rhd6/0JYTSb6XxTaOkfsJeNFwpOoM0TnKEGEPwzuqvBs26RfFtbU5Vi+EJrvZ790Sv+fdRfNcbJNjne8QAWYJ9D85oJaUyDrI2Oe3k1Rc4S2EU5JueOd6EJww8QYhWopQSFTbu0QGY8AUYCks3/RYKzI5sdw/kBwxKWe+9MycWZlIMLQ0QSHxButHvsG8IN/5dFj2ZO6B73FHOMu09PQkUoHS3d+HCymOxveBfFm6KFBMNU/uQ67wl3xqu9Gs8otZEI0tEkvj4sdVy2KoK9gNC7aZ2WkDPwL67xERgIJg0sORr1QoqRQR46lOHi+B9+6pwY4Ew+4yeIrNPohkVWhXDQLjJwAwpPh3UuwT8/CknYA5mX/I/sKXW++wVDPZcJXMS9mQTKIr9E4xi3RMtLHh2n6PgWB9+xf/AAsGnX0/T0jwFbrH8LimHPktyL8tHzfaZspXYXHzB5qFfoXGqXB2wemKYQeYmhR2xgE/UguJj8uF39bGiZcNt/ZyZXKRTk5T2OC1WTK2HOP6g8mbs+6eq0qPa66fWAqPWc6GOu0j+v3vAmNeQVh9JUQKfOvI0IrH40KFEaplPdWNam9z8oYRmKFQxXEUz6P3RhRxrP/lFhkKEI8HPYzCzvcTbupAikcAfv/IxQ9mdfslwE4QYi1b/dp+2Wr8tQead2Mtr2KxJ4mExEe3iByYPmTk+VShyj4y+cseh2czBT/CHTzUU5ud12Uas12xD5xSk1bj3bZWZG8Rp6WhRt1/Ws8s+FDIRc2YyiZnEvkBdd2hXf+ndT00vCW7I6c9R9QIzCZBQL5dfl+w3PUnhtm9oqDXZJjUOI/5BM9mNf6Au3aWW7OcKarOx7v8SKZCtVlNmEkmqP/LxL8mu4vGRyTMfyTbBUj3dav+p0VJXPJGI+LFoN9u5oGYRz+mp3IobSxDGoZEUGjFnv2G2L4t2I9vvpECEoHND5lrhpMajpiDPMTZ6qoiLdl/hp/RLYt2FQoTA0tQpnMLghOuivIS3RsNjjHNhr5EsDzF46LlBOhYsTPg8vvFhmRSIEGwazWWPiEobh9aXustV5Sd9orOosdTtX0isc7ScF1IgQsy7KGErAUEY5yhTCBdyjy+07AvGlQ0lj0OqUHzhYIirjPFMCkQIPicEz+kNO9X2rCRwoD2LH5IBZLtCqy8JReIMtaagkI3wU77lsLHmiSGYMjbJxo6LPkmASCWV/0CkjS1bi2T0MWlQEc4JISHJ1EIgOePU1SQI5flTg2KF3+OqS83cmRJK2lKteFDIa3Jhzis1s0q51Nb5kFN/0HDpjJac4UUTYVxIKkqjLma36nkQDb2PwJ0+LRtJ6UPNorqvc9WkLk9OaGQdmqddMyGHbIcz1Vx9kBd3OuRctM5pUkdYtRVEzuOIBRthi9HKbZenAkVY6p8jGIjqwjDl8o5Cm6BcymkCJ0UQJFneKzbkj079tkojOtWBSb2m75e5JjShA4YSna5AqLD5r6RYyBcQE890lsxJ9/S9onIhla/6VU8FLxlrdqTy98UnoDZYaF/MGN0aJxFrciAMX5j2FXlQE4NXTQgJdh5thpLKX8ZQCHI1m5JSF3vWsVDSyO1oSWtIBEJVl5SNRbtiE3PlkTyOUAA4d9RThDTPiI7anT5FncHnHwwNgdRh5iTmN6sRCOSTkmGjIK0GxPmnuGAv5URQGvtREoaU9wtpslSfAgIw4jTyhSS1OMyiDgyBwApnKNrVbXpw/UAmYDngwZn0J3v0mNLwsH6vsrN44GAXwzg200mXdArHi3Y6QPCqZUcOFKncpCN5DNFiceZ8xiJLDUjOCHDsfm6sPviwLDFt+J0Y2bq1KXaCQWw1HzniJ8RN8VH/iew6AX+ComS7U6DCSUeKYEwKMZrufW7P2nbMAgGs3+WiQSd53oq4a0Ag0eZ3Qta/4i8+AbXZlQZOlVl8BGT5dINhnGSG+tEhO04UVxJ3zJGsk3rC+AYEsmBUPPh+Nr7F8bnen7y4nZMc/0DOV2Aeqs6VNNba2gqfy8GFHOANEYc9XdPpLAJnV3OOroLATt2Nnyos8u7si/RCeHOkFPRe8kA4SPzFSijrmE+17LGWsRUSeJm1A73yMm2xJheOe0qk72VTfqq6SexsAURWRxGc7PwnnstABx14pzFsxGVsLDxJJOy1Z7TJ++ZGi0yxk8jqyCOZKT9Vl8O+R/Fi93kpeRPBXKQ/VMm+639Y0NlkRBrHMRJ+eSAYBHfXR/yp+XS/vj6qQNwU3x1MelovXsL+bFfOPqFRaJ5t8NGi2PQTRT6iRJYc8L65iLEHgTils3fVcixwU2VsVcQR8hj8XFdjKOl5qlle8Pxp2/Nh81ireCcIaooqjqC4pQodCLTLnb2rls4u5YQOatuiGGEd9nAuWkKIEMHeMUjfHGLhWmNYTy4UEESeGBl4Hcl0dCCQU0SaHqTKXUhunqtY+yUUaVmiyrXu05sCjIMRJOsSrnX0KufZ0n9Vc8AqgxD+tCSiONPmBkJWe9dkPSpd2Fqe1GAhZsnIquJSxQEzsqxlzvBmnnOi0RF3OZKmZJpEFWx1SaQcFitqTKfjUsb6FIrC0OQUVzMKuLIhzl+gok78zqfqwtHLF4bKQVp20mWuB7HVaKf5ukoWt1bGufw9e+WL932aw+CGF8eaPgS+GcRlbFxpJoBGoxsIUzcaKdmaO6BxLcF4LDqE49VFRl5SYjJqZu32CKLEV6C0oWgKde87CKxk6UAk+L6W6mUlPlC0nM3Kw17iWx5GTqwIZid2MCrL7UlsjwMQpO40EopqNBZF4rC7Mft90Risq55AxKdDSBkEB6JmRe33EtPdQWzeDTyPKhJ+tbLpQeWYk5EMFInUW65b7I9HRzIIASwEyRAS056YMYi61cg2ICux2qhn9iPNzXL+hYuk4Jx/y2s/FusOSmSP0qaf0oftGMRIKKhYjYeabOZhfaBlKztT1L6QkUS3LYCAuoYpiN0YxMhS1BSOWs5Wi9ppAodzYE4KcW9pvfBI52TsCogNTl3xBxDIUlw6qcq1XS6mMWSbncsR0RTE1d/ozRoI+wairvPioirXYbk6zVEiMrFR8oXUNgFBFPrgByB80YEjEHInXc6j5j5IXK6lWWQUVIq10zNrUSNCapuDZ+uXZCJ3giVV5mIw3I9AoPSToF+W6yQEqAXbl9lBYWIoiXLWJd0pnhP6GISVUNyEH3wfFHU5jyPQRnK9r8q1bHLzbBaX4t+w4eUozwWC+TywgTBNco9Mkyi4STbvkgbrcu0ammXejY8goENIvAW9BURipJzjIfkA5JCd7pItPrfXvdmypef90U95dWhOEDZSAm5v6VvIIGIPQl+SfYIg6xmn9Gltre0OiR5JlbuRkfZK578XuE4QLiRCA7sow7TL8UTsCV173opaqsqJvpcDib1ilo5ZhkKhykEvq8lC/qGCyIxEuPbB6XjJhG5YoVVP9BM/XCeflQ/OMZtM8TDKU8Nxij1Et6DxDnbyGzXSJOxgwMaCTVB0wRoQ78qJQAKcqXuISUv9a8wyDOa+8DUQAmRCWn+ebYPe4gGILZhGx1YNa/b3TLI7Uvojh3CfdmPJlbr1QQkZg0PjZPyQnVAYnddfQbxq2KRKRc502JHSjfc8LFDbcLKmuw+ZiO2hyqGxy5kcrJ6qmXjVsKpwvR11yRyyfUPBkul1Sw0EBQRB1CQpSAlDO5H87UbHVjMRXjQsPdMCZh8cN+B9bQLlYZdCrRPECZgYKPxPQNQMWs5yXD4sfQsv9aV+dFOEoI1Y3N5CFrubMCWE9TRpkTmIqkmzibjMBHshOkPpDBHRlnOUFgQt1Z0UVosZlANE1JKA8qDgzOiJ29EZCoJAiBd/yTasXpOjpLEW/SlNt+iRnSCgdnP8z5wSBG0ogFi0daJ9DRxzOra8jpqyZxoSDQpaTFGfKpZAvqac3wkYRGcnUOiTrB0Vd39kFMnlmpXoPJBSNzG4H/jIK9eTv3Y1SEEgNmj01PEBxFa3pgGh5n4mt6NynDr+wsg20wwlif3wp5lbbsg+7UR6qYjRKZlbVmcgakSR9HBNYer4BCEYBi2irE2uZhYzmF845L4MKb8Twv48EOCePEs+jVcKuIllKz0DUY0a59jrGAtgLqCV4+28H/1azmIq3zu62RNQLiQP4qbxCOXjGcQZhNc2QCNE+p8UAiPt1IOomboEgj97HaWV8NQ/InbMAd0FRrfeq7mMCCH3cnnp9I2DTqGcFWd5L6GrSrq88InbgZIODIMYqUJo5AjNwcHe+uZ2CNpb7uGZwNykEq3ksMB7c3AGQTYTGbBkVKpTse0XV75JAoFA+IGN3tEkKlp6Efk9YS8acwK0v5+YEtDjZM4iHbR5dNPSMgipfDIzMqvY/cFOrIPAPUkkdyFa6W67DO10oo9Ue50ErY++KZ4nvdX6WVe5KxKSuxVyXXIGovIwxSBuTiziHQaikRuVkhdo747hRQtylambQMyhLiYiTLEsqjOfWcWKbKztFVHMZAK5sRJ74rZPaRyVZwIy5mQ9T9BrHFpbjlH/CccYTopSWSQ7/8xDmxE74gk+jifUV0DYYhRg3GDDCPp+/IGcTEbwyAiCAsKckuCl5yaXhHOzZTNm6fSdWg/um5SA9rtE+uj7yZ2uS+WR3HhmWkIo3LQR6ca1K11DMR79gBCS5FOdhOe8eR9PZJOiovsWCFrs731QHm0NT2YKnslztdDkvoxzOSb9u6nNpZkO+SdNaYjsHIjRRHZp+XmUzL67sbFbBHHq1fvkSIE1lCzFTgPyfrWf5bj3yKbRGKi9Ncrm9MjRju05pEUTCJJeFI1IVjsfAtCKs/A9mdiOqQgpvuwnh1RWOXr/HGw8S85UHp98UF4XPaZ2a+a9svn/IJTmYvdiVywTM2iYGE/Ytq2BmKpY7YMvU4JhBibpGIpjDJA1hUQ5odkZtwc3uqxXwx5e28mzRxwrtgCjsD2cN1jQTk/G7khfgJdDTDd/UR7Z4xMDULFkys9inog6p9SEfO8kT+Ytxcb5NAx6GBhI7l+N3aPF9k6XMU0gEqqLJVxm+xIDJTYAT48ld12dyT6Rv1Xuz0cULhiU7VoIzvN/RH641MlwMr/idrCpA1isBGwHxMyyRcHgwJ8+WvIPR8leTT5H/kYdKbVXSoRzO24d2lN2Mh6DEC8JQBjyDM26srVxepcqN7klttdlai0rGufs9QAlRVZOKMRdgAbjSUvtktILeNBJImcg7BiEmZ6FgvnZpJ4mqtWhUxEdIpOzHRo7UEwsHa/QITevJRXLy70bzihZovQZCNdEdu/hKcg1oDCNg517Zk7nwmYtzI5Ki6m9V+55+T5pUjCoUV29HYmtj+NhGpq1Z25HE54uJQqOJLJvcnkmeWrn4UWSh9ocH+PrR1zkEZuRtlKkixTCTzMQKFGwnLIx8BJ6L0yIo7OA5Gk7NB5tMouHdZq49gLhc9NcObdNvBum9tuUTc0APlexHbxS3CM2ftSASlAREjepFCC7NQxsWHj0eZxGcnHdnJ3a5NlqGhPO9pJu4uOBXZ5xRshjPmDKl1kxDt3eXiDCxtXlx05i7DaNWTOpL3XHzP4k3Oty3NPzAzbaxGCsZshXJOJWswtwlxGHiYgh3HvF+x3PVFhO7ed8khx8iLEa1alNidpj8IFEIBD7eRw07LhBRT+l9leLLCyejZ4PMEVTN3pmJzGpnu5HIracsBsHRV2R5ancpTTugzawxqcqBoHTIJtURVl9xkwNiJi7hUU+vj4Godty11PhUUIOliMH3EMR8cmc8ON0rH0HwR5AkAJC1MhuWnjM1hqZ7HsJOP++5Q0pHqYkqPTvJjf5mlcMnnwHRF8CfizGFzVzHNZi2SBTZm1uuRect3em5a7icsT33Wfis7YInkG4wk4zEF0x/qVnS5ZIq3yonMuXO0znveLl4GFKrxLpbSR7HaC0xacSgfqd1DsIUn/KbRG4QWWkY3moryg5u5zKJ5SxfP+Qcf5ExLd4CAx7OVI7uvGhdp75nZRZb2zSA3hrUKk6dlKrLcevc5RNY3Hw2L3okKxTgDlubNtqPDG1EPShywZUG72ctTEI2ZqJlaYtnVMYPof+cX58IPnyMu8QC08YQtyH4w8xCAZEN9ljGxo70zdtVUMxD4v8gaKMSJiAZTvLvVkvvMTZuCEHg4CTB4eSG4K4tc+tNDJCbwNYCZ73x4wjD/AsY85APaGwh8q7HU/FIGx+Cy0DBAcgbo2May2luaDoWbZ3qvkcuzRDCmd8PFv2ZjkBcjol9gFE+pQGotOxxaZdz9Zyc2+evutj2R/dJNLC1d2RKEb1lXQdmTh6RLPxhuLqUC61p+KqmcGZoma3T4kWi23W6khNwCFsNEit5nqTUPDdpsCDESqGgwvOHoQ8rmHiiufD9+7wmmkcaSd1a7Neb3jnsaQzoOp/uYYMvT9qUrscobDRWQdxqYCdFsN8ZydaRCqHuY4QN5KJQcP7+tEDaKgGofPl8HvZBenP5icSNI0oyUabKBX5XDntb7ssTDlTBFo8N0UqyHfFMGSnm1x/1Cyez8zB+eM8pepwcc++eRu89G0pVdWDpp2e11mJ3hIF2lZvxuarCekdBAoHLvvwyXEcyM24pDlcmUMPvQb0QLCPGL2mkxveUUWJNnsGIEJeOtwES0j/Do0i5cEZNfHBWUFAIY8qS07U7tGoYzpPIv7NmKvhMe2cNul6CUGGya0nQwxAmNGR7IcjakKXg660Uan6ymjmFiKU+lajjNWNEGnXI5QymuOF9D4RlXgb+OIRNTYXCnFd+XkNOhJ5xVV6ddi9EcXnG9iZI1KVfSDL8rvlIwjhN6NvlEDHMtFEm3ps827uNErnHXc42m5RJDfN+NkJCnlOK2lSqQkEa9uBByBY4F7cQIyPbeIDtH68kXup3Ob6FY23xFfpfZKTHEhWACVyOiXWngMmquIdgEjsbbb7AdowOkCLjjLfLQWvHJ+BGHJOselbWeSkKw666fJotHjeRWtkPojenrqlsynBtkssTI4yPx4q18cknRR/pkcklcr6Ex/ZfEySoLpuN9wmD4m9DOcEcX0hbd5JIHSETxvXxbNscqgcWYp7Bg2cyu5CU9E20kFn5uxobHJR1H1wVw4ZCjtdFo/G5HNB+jKFvO1Fwm2mbXa8HylZcy+18PvlexwP/AITF+ZT3sNGR+StZUl5aax4qwkccS7On6NBCy0DMzRAZakDVGU2oMolgc3z7Wa20SemHwxtFbu92gz8duvQ6R7cmT4feYGV7JPnwWQitQGLASP2L2/bPOXSoU3X3RO70d9ygQwEZu7A9zmC27AtNLhjWrqj0sXLYoSctPZKSPc0mrA4jM3EU9I2d3WB5yCf3nUwTsfALAzkITpUc3GEmqXA+TA69bBnBgXv0huyoY7sLseff8Nwk9OnemDr9xk3LYxGEuFykZyWyuJQX02PDJmyCtS4Tw5Ht6m+ixtsVuKieNPcD9zU8hMZJYUuITvSC1rgtY6jKXqc8hNojpkv/NHkOd0EBL1rbjfnJsxPfFi7OwLsdmPOTuNS7hwbuj0fcz8DjzzUhnWJzoi+sQHBPL1t5tO4MPRXwW0zZ/TQ19TkTytfK68j4T6aItzZflBqBJTe9WnkNxC5mkzve/k0uO11hB5sXTFpSbXmHcKXT5jRSUF9ya3bddYLZ0fkvUYsK4h4WPMRQ9QNHg6+5W8zSuXB+OIY/t/0epBw/6WzOyXPrhBHHAjXerFRHUkjShQQA9q+DDPEHuHkAE3pwD9PTcg2+yXvsq1rPUXmNZYuZ8gxjFoOVC8TA1WPh/cOLYGgK0kPdWwa74o9SWb0SDWVjb1GGpTjJHZIC3axUwZhRjqyzoIZ3wS+OGq1pFNBVNuqm+hJoRGnoFhBODhd7mYMdYEY1TfxqNWx548kZZoeF6dpsrf5Oz0pkA610CsxDHTuxfmLnUbzO9HmzkaLY9HWMwtcZuaL8p1Ut0Qi42W6Zj77FMQuqmAPL+jA44fF1MGri530Ph0XDeUSBNTcm/HnTfs6a7e4p+0QhKmUGN6bujIIGv3LtG+AZebW52H+RnganeuaZsubW2lnzR5sfiKar4zkXtCy5UJYdsUQPlPsmBqPSSG6mjXrFJ6d1bYfQODZng+R28qY+tONvqbnQXxKDn0UqjPVMnt/omAMwh0g2NitXxpTj/XW/OYGUKZnyqZMKzijQRpro35vx7rrgCa9HwqGr06CXbSixwsDmqsb1NzeXWlMV/beH8JgD9sh7hbA6hUQezhqzSNC1BD6+W4ZlNt08+ZMdUUArpD+7OJnhZ1vY6Et9IcugdjjLHGCCPFyn0lznYl68D34BUJt6ISOzehuzdVw3eYiiBkGfGvU2yU/SxfL1HPkrniB6vR0eBl+N9CdbI2dJrz00cUy7RU/7wepXVHu8poBk3wPPurK7yf824UMU+uz8W2UCp/ssUAe3OunfdGHAo1xGzb2smuSwTOI2VWL+PKqhXuv1q69qiByfCyuQbEkrHU3jUFM83YapUtWbhfkYkjDMeJQjICoZlaP9f8KiPkF1PTjywURUv9yVVgut5gDhOk98M61ewPh5r2FSN0v3sqHrpd5m8qUQdhzpD+5eX57N5H1CYQmDwldsQ1LEg8PcnP1y8wNyOq7M//ywE++zcTeQfiH78GTHJevPsUXVYaXeZdw7utcuMU1vk7Hkiuh6wxcnGO6oyxPS2syucu3fnF8Zehbj4G05NjX89bi4fGt8jZ/XtPSKDH7MjBEfSjVN+ExK0Nc/BU2zLrO2LyK4sWL3CFe/OS+cnyNrl+4zPBgDsmnPWeiDGUYQHhjcnwnNP/oiksk22xpJp0/+ywnj8oXrn8OoRnS9eEN2Zih1L50v+Vzn75Rg8Oz7n1RDGnnj5ipj53c0hTZAmPtRFS502SBN5qTM5/fGo902fxC4J6p1s5D7UdeeeGx37pufSPoW/jyTYB5Wt47IaxYW08zte4LF99j72NT65cylos/nh4n12cco80TfPvCg3/LfHLf6nHL2JgIZn0trKnlya9gSJLKxsy5ohfsUJoXJeHYCyzU5HOBuEsSCfEz/TaoQET9ySuIx9/4FYG4k5CGT68hFn45XhiH7/y7AnHXzOzzK+uxVx4/vK+1kUImtm88mIr8ZQbyJNz4EhnynQffsRCtcFOs8T5GAa3+8SGLMaeD2r7ubtyF+3soyji6T9WjaZo9vy7UVbgJ5ij/MQoePPsOhk3ybfs+iq1B8TFpyaf6wDYYhNh+4GmcRxYD2371Ib7xDn4GQ/ceGiL/TQzUN+/n8qde3KDI3aC/9vCW0lz83KtFN9nTkF/CoNq0OJc/+UUtZ6oviPeiSLdn+OXPblaLgscofoGVQsuo4sfZtt0V4n6epXSXyxS/sU8tbdUeflRLsX5bfgNDZ7vzodofJIbqWiTJ72AAFPTxi79B5X5DqPw1Y9S/mrru0tsvbo7tX8PkL7oFNyKn6M1+8/uouXm5P61a7+LdWQgZvwUD5sZ2xQkixfbLD+sOtWxExfsU3tWX3Uff/qY4NBtF7jD8FzgAOnwNfSP1r7HUbdSq9Gi08BoRdBikoagUZPszDxX3r4Jr4MMiDsJU2OOdBwmXbPtzz+jbCJxDjU6xRyAkz+6NdsB+THKy/cmHiBHvwrU8MDdPyxESQoWGAz3nafSb+qbbn36YHH8pFWVabfQWhvbkRyptfbnt2owFN20K2/7Gw6fkJ0yo5rxfPuiuxYzTCP/TnPTBd8PRS3goeXmN+FsQzu+n33/F34RwcI541Ef0EST9i4zUirjAx/97kC7M/42/bMAffeCI8hgHzGUYZxUIkw/Y/xYOWBO5Y4ijTlf4tPiPIUAra4AQWya6Y1okjSUS3v8OGw14BIDkSQTkoENFQShlMOWZM7r91x+SlwpQTgyAovwV55Rs/85D0r7DibyYDw5HSSn5l5aPlW8oMhH59g8/GcW+/9MYjjZZsW3/PIp/HsNP1nqmz/8AwI5Jg3FeiSkAAAAASUVORK5CYII=" alt=""></div>
+  </header>
+
+  <main>
+    <noscript>
+      <div class="card" style="margin-bottom:12px">
+        <p style="margin:0;font-size:14px;line-height:1.6">문의 접수 기능을 사용하려면 브라우저에서 자바스크립트를 켜 주세요.<br>급하시면 <a href="tel:01038910677" style="color:#063B2C;font-weight:700">010-3891-0677</a>로 전화 주세요.</p>
+      </div>
+    </noscript>
+
+    <form class="card" id="inquiryForm" novalidate>
+      <h2 class="sec-title">견적 문의 작성 <small>1분이면 충분합니다</small></h2>
+
+      <div class="result" id="resultBox" role="status" aria-live="polite"></div>
+
+      <!-- ① 공사 종류 -->
+      <div class="field" id="fieldType">
+        <span class="flabel">공사 종류 <span class="req">*</span></span>
+        <div class="chips" role="radiogroup" aria-label="공사 종류">
+          <label class="chip"><input type="radio" name="type" value="전기공사 신축·증축" required><span>전기공사 신축·증축</span></label>
+          <label class="chip"><input type="radio" name="type" value="인테리어 전기·조명"><span>인테리어 전기·조명</span></label>
+          <label class="chip"><input type="radio" name="type" value="동력공사 신설·증설"><span>동력공사 신설·증설</span></label>
+          <label class="chip"><input type="radio" name="type" value="에어컨 설치·이설·A/S"><span>에어컨 설치·이설·A/S</span></label>
+          <label class="chip wide"><input type="radio" name="type" value="기타"><span>기타</span></label>
+        </div>
+        <p class="err">공사 종류를 선택해 주세요.</p>
+      </div>
+
+      <!-- ② 지역·주소 -->
+      <div class="field" id="fieldRegion">
+        <label for="region">지역·주소 <span class="req">*</span></label>
+        <input type="text" id="region" name="region" autocomplete="street-address" placeholder="예) 부천시 원미동, ○○아파트 101동 202호" required>
+        <p class="hint">동·호수나 상호가 있으면 함께 적어 주세요.</p>
+        <p class="err">지역 또는 주소를 입력해 주세요.</p>
+      </div>
+
+      <!-- ④ 희망 날짜 -->
+      <div class="field" id="fieldDate">
+        <label for="date">희망 날짜 <span class="opt">선택</span></label>
+        <input type="date" id="date" name="date">
+        <p class="hint">미정이면 비워 두셔도 됩니다.</p>
+      </div>
+
+      <!-- ③ 연락처 -->
+      <div class="field" id="fieldPhone">
+        <label for="phone">연락처 <span class="req">*</span></label>
+        <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required>
+        <p class="err">연락받으실 전화번호를 입력해 주세요.</p>
+      </div>
+
+      <!-- ⑤ 증상·문의 내용 -->
+      <div class="field" id="fieldMemo">
+        <label for="memo">증상·문의 내용 <span class="opt">선택</span></label>
+        <textarea id="memo" name="memo" placeholder="예) 주방 콘센트 2구에 전원이 안 들어와요&#10;에어컨 이설 견적 문의드립니다"></textarea>
+      </div>
+
+      <!-- 현장 사진 안내 -->
+      <div class="field" id="fieldPhoto">
+        <div class="photo-guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.7A1.5 1.5 0 0 1 10 3.6h4a1.5 1.5 0 0 1 1.3.7l1 1.7h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/>
+            <circle cx="12" cy="12.3" r="3.2"/>
+          </svg>
+          <div>
+            <strong>현장 사진은 문자로 보내주세요</strong>
+            <span>접수하신 뒤 뜨는 화면에서 <b>‘현장 사진은 문자로 보내기’</b> 버튼을 누르면 010-3891-0677로 문자 앱이 열립니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-wrap">
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span id="submitLabel">문의 접수하기</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="form-note">접수해 주시면 확인 후 연락드립니다.<br>급한 문의는 아래 전화가 가장 빠릅니다.</p>
+      </div>
+    </form>
+
+    <!-- 접수 완료 화면 -->
+    <section class="card success-card" id="successCard" tabindex="-1" aria-live="polite" aria-labelledby="successTitle">
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.6l5 5L19.5 7.2"/></svg>
+      </div>
+      <h2 class="success-title serif" id="successTitle">접수되었습니다!</h2>
+      <p class="success-msg">확인 후 <b>010-3891-0677</b>로 연락드리겠습니다.</p>
+
+      <div class="success-summary" id="successSummary"></div>
+
+      <div class="success-actions">
+        <a class="btn btn-gold" id="photoSmsBtn" href="sms:01038910677">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.6-4.7A8.1 8.1 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4z"/><path d="M8.5 11.5h7M8.5 8.5h4"/></svg>
+          현장 사진은 문자로 보내기
+        </a>
+        <button type="button" class="btn btn-cream-outline" id="resetBtn">다시 작성</button>
+      </div>
+      <p class="success-note">현장 사진이 있으면 위 버튼으로 010-3891-0677에 문자로 보내주세요.<br>급한 문의는 010-3891-0677로 전화 주셔도 좋습니다.</p>
+    </section>
+
+    <!-- 연락처 -->
+    <section class="card contact-card" aria-label="연락처">
+      <div class="contact-row">
+        <div class="contact-main">
+          <span class="contact-label">전화 문의</span>
+          <a class="contact-num" href="tel:01038910677">010-3891-0677</a>
+        </div>
+        <a class="btn btn-outline" style="width:auto;padding:0 16px;min-height:46px;font-size:14px" href="tel:01038910677">바로 전화</a>
+      </div>
+      <div class="contact-actions">
+        <a class="btn btn-primary" id="smsLink2" href="sms:01038910677">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.6-4.7A8.1 8.1 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4z"/></svg>
+          문자 문의
+        </a>
+        <a class="btn btn-outline" href="tel:0326660677">사무실 032-666-0677</a>
+      </div>
+      <p class="contact-sub">
+        <span><b>주소</b> 경기도 부천시 신흥로67번길 61</span>
+        <span><b>상담시간</b> 전화·문자 확인 후 순차적으로 연락드립니다</span>
+      </p>
+    </section>
+  </main>
+
+  <footer>만능전기 · 대표 박희수 · 경기도 부천시 신흥로67번길 61</footer>
+</div>
+
+<!-- 하단 고정 버튼 -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <a class="btn btn-primary" href="tel:01038910677">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6 19.6 19.6 0 0 1-3-8.6A2 2 0 0 1 4.3 2h2.6a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.9 2z"/></svg>
+      010-3891-0677 바로 전화
+    </a>
+    <a class="btn btn-gold" id="smsLink" href="sms:01038910677">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.6-4.7A8.1 8.1 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4z"/></svg>
+      문자 문의
+    </a>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 구글폼 숨은 전송용 iframe + form (CORS 없이 formResponse로 POST) -->
+<iframe id="gfSink" name="gfSink" title="구글폼 전송" aria-hidden="true" tabindex="-1"></iframe>
+<form id="gfPostForm" method="post" target="gfSink" hidden></form>
+
+<script>
+/* ====== 설정 (만능전기 구글폼 '견적·문의 접수') ====== */
+const FORM_CONFIG = {
+  endpoint: "https://docs.google.com/forms/d/e/1FAIpQLSdnyS6j2A7iBQX_5ewjIRbXPqBGyiMMB8xmMJK3hsS5UtU0bQ/formResponse",
+  entries: {
+    type:      "entry.737237494",        // ① 공사 종류 (RADIO: 선택지 문구와 정확히 일치)
+    region:    "entry.2095662995",       // ② 지역·주소
+    phone:     "entry.158051813",        // ③ 연락처
+    dateYear:  "entry.1262194989_year",  // ④ 희망 날짜 (연·월·일 분리)
+    dateMonth: "entry.1262194989_month",
+    dateDay:   "entry.1262194989_day",
+    memo:      "entry.1702185696"        // ⑤ 증상·문의 내용
+  },
+  fvv: "1",
+  smsNumber: "01038910677"               // 010-3891-0677 (하이픈 없이)
+};
+
+const form = document.getElementById('inquiryForm');
+const toastEl = document.getElementById('toast');
+const resultBox = document.getElementById('resultBox');
+const successCard = document.getElementById('successCard');
+const submitBtn = document.getElementById('submitBtn');
+const submitLabel = document.getElementById('submitLabel');
+let submitting = false;
+
+function showToast(msg, ms = 2600){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+function fmtDate(v){
+  if (!v) return '';
+  const p = v.split('-');
+  return p.length === 3 ? `${p[0]}.${p[1]}.${p[2]}` : v;
+}
+function getType(){
+  const el = form.querySelector('input[name="type"]:checked');
+  return el ? el.value : '';
+}
+
+/* 문자 앱으로 연결할 본문 (하단 '문자 문의' · 접수 후 '현장 사진은 문자로 보내기') */
+function composeSms(){
+  const type = getType();
+  const region = document.getElementById('region').value.trim();
+  const date = fmtDate(document.getElementById('date').value);
+  const memo = document.getElementById('memo').value.trim();
+  const lines = ['[만능전기 견적문의]'];
+  lines.push('지역: ' + region);
+  lines.push('공사내용: ' + [type, memo].filter(Boolean).join(' / '));
+  lines.push('희망일: ' + date);
+  lines.push('(사진도 함께 보내주세요)');
+  return lines.join('\n');
+}
+function smsHref(){
+  return 'sms:' + FORM_CONFIG.smsNumber + '?body=' + encodeURIComponent(composeSms());
+}
+function refreshSmsLinks(){
+  document.getElementById('smsLink').href = smsHref();
+  document.getElementById('smsLink2').href = smsHref();
+}
+['input','change'].forEach(ev => form.addEventListener(ev, refreshSmsLinks));
+refreshSmsLinks();
+
+/* 검증 (공사 종류 · 지역·주소 · 연락처) */
+function setError(fieldId, on){ document.getElementById(fieldId).classList.toggle('has-error', on); }
+function validate(){
+  let ok = true;
+  const typeOk = !!getType();
+  setError('fieldType', !typeOk); if (!typeOk) ok = false;
+  const regionOk = document.getElementById('region').value.trim().length > 0;
+  setError('fieldRegion', !regionOk); if (!regionOk) ok = false;
+  const phoneRaw = document.getElementById('phone').value.replace(/[^0-9]/g, '');
+  const phoneOk = phoneRaw.length >= 9 && phoneRaw.length <= 11;
+  setError('fieldPhone', !phoneOk); if (!phoneOk) ok = false;
+  if (!ok){
+    const firstErr = form.querySelector('.field.has-error');
+    if (firstErr){
+      firstErr.scrollIntoView({ behavior:'smooth', block:'center' });
+      const focusEl = firstErr.querySelector('input, textarea');
+      if (focusEl) focusEl.focus({ preventScroll: true });
+    }
+  }
+  return ok;
+}
+form.addEventListener('input', e => {
+  const f = e.target.closest('.field');
+  if (f && f.classList.contains('has-error')) f.classList.remove('has-error');
+});
+form.addEventListener('change', e => {
+  const f = e.target.closest('.field');
+  if (f && f.classList.contains('has-error')) f.classList.remove('has-error');
+});
+
+/* 구글폼 entries 배열 만들기 */
+function buildEntries(payload){
+  const E = FORM_CONFIG.entries;
+  const out = [];
+  out.push([E.type, payload.type]);
+  out.push([E.region, payload.region]);
+  out.push([E.phone, payload.phone]);
+  if (payload.date){
+    const p = payload.date.split('-');           // YYYY-MM-DD
+    if (p.length === 3 && p[0] && p[1] && p[2]){
+      out.push([E.dateYear, p[0]]);
+      out.push([E.dateMonth, p[1]]);             // 2자리 (01~12)
+      out.push([E.dateDay, p[2]]);               // 2자리 (01~31)
+    }
+  }
+  if (payload.memo) out.push([E.memo, payload.memo]);
+  if (FORM_CONFIG.fvv) out.push(['fvv', FORM_CONFIG.fvv]);
+  return out;
+}
+
+/* 숨은 iframe으로 구글폼 formResponse에 POST */
+function postToGoogle(payload){
+  return new Promise((resolve) => {
+    const sink = document.getElementById('gfSink');
+    const post = document.getElementById('gfPostForm');
+    post.action = FORM_CONFIG.endpoint;
+    post.innerHTML = '';
+    buildEntries(payload).forEach(([name, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      post.appendChild(input);
+    });
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      sink.removeEventListener('load', onLoad);
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const onLoad = () => finish(true);
+    sink.addEventListener('load', onLoad);
+    const timer = setTimeout(() => finish(false), 15000);
+    post.submit();
+  });
+}
+
+function buildSummary(payload){
+  const box = document.getElementById('successSummary');
+  box.innerHTML = '';
+  const title = document.createElement('p');
+  title.className = 'sum-title';
+  title.textContent = '접수 내용';
+  box.appendChild(title);
+  const dl = document.createElement('dl');
+  const rows = [
+    ['공사 종류', payload.type],
+    ['지역·주소', payload.region],
+    ['연락처', payload.phone],
+    ['희망 날짜', payload.date ? fmtDate(payload.date) : '미정']
+  ];
+  if (payload.memo){
+    rows.push(['문의 내용', payload.memo.length > 80 ? payload.memo.slice(0, 80) + '…' : payload.memo]);
+  }
+  rows.forEach(([k, v]) => {
+    const row = document.createElement('div'); row.className = 'row';
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+  });
+  box.appendChild(dl);
+}
+
+function photoSmsHref(payload){
+  const lines = ['[만능전기 견적문의] 현장 사진'];
+  lines.push('지역: ' + payload.region);
+  lines.push('공사내용: ' + [payload.type, payload.memo].filter(Boolean).join(' / '));
+  lines.push('희망일: ' + fmtDate(payload.date));
+  lines.push('(방금 문의 접수했습니다. 현장 사진입니다.)');
+  return 'sms:' + FORM_CONFIG.smsNumber + '?body=' + encodeURIComponent(lines.join('\n'));
+}
+
+function showSuccess(payload){
+  buildSummary(payload);
+  document.getElementById('photoSmsBtn').href = photoSmsHref(payload);
+  form.hidden = true;
+  successCard.classList.add('show');
+  successCard.hidden = false;
+  const top = successCard.getBoundingClientRect().top + window.pageYOffset - 14;
+  window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+  successCard.focus({ preventScroll: true });
+  showToast('문의가 접수되었습니다');
+}
+
+function setSubmitting(on){
+  submitting = on;
+  submitBtn.disabled = on;
+  submitLabel.textContent = on ? '접수 중…' : '문의 접수하기';
+}
+
+/* 제출 */
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (submitting) return;
+  resultBox.classList.remove('show');
+  if (!validate()) return;
+
+  const payload = {
+    type: getType(),
+    region: document.getElementById('region').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    date: document.getElementById('date').value,
+    memo: document.getElementById('memo').value.trim()
+  };
+
+  setSubmitting(true);
+  const ok = await postToGoogle(payload);
+  setSubmitting(false);
+
+  if (ok){
+    showSuccess(payload);
+  } else {
+    resultBox.innerHTML = '<strong>접수 전송에 실패했습니다.</strong>네트워크 상태를 확인하고 다시 시도해 주세요. 급하시면 010-3891-0677로 전화·문자 부탁드립니다.';
+    resultBox.classList.add('show');
+    resultBox.scrollIntoView({ behavior:'smooth', block:'center' });
+    showToast('접수 전송에 실패했습니다. 다시 시도해 주세요.');
+  }
+});
+
+/* 다시 작성 */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  form.reset();
+  form.querySelectorAll('.field.has-error').forEach(f => f.classList.remove('has-error'));
+  resultBox.classList.remove('show');
+  successCard.classList.remove('show');
+  successCard.hidden = true;
+  form.hidden = false;
+  refreshSmsLinks();
+  document.getElementById('fieldType').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+</script>
+</body>
+</html>
