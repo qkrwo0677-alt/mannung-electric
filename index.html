@@ -438,6 +438,7 @@ const FORM_CONFIG = {
     memo:      "entry.1702185696"        // ⑤ 증상·문의 내용
   },
   fvv: "1",
+  pageHistory: "0,1",
   smsNumber: "01038910677"               // 010-3891-0677 (하이픈 없이)
 };
 
@@ -536,6 +537,7 @@ function buildEntries(payload){
   }
   if (payload.memo) out.push([E.memo, payload.memo]);
   if (FORM_CONFIG.fvv) out.push(['fvv', FORM_CONFIG.fvv]);
+  if (FORM_CONFIG.pageHistory) out.push(['pageHistory', FORM_CONFIG.pageHistory]);
   return out;
 }
 
